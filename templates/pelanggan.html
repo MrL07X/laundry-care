@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% set title = "Pelanggan - LaundryCare" %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Data pelanggan</span>
+        <h1>Riwayat Customer</h1>
+    </div>
+    <form class="search-form" method="get">
+        <input type="search" name="q" value="{{ q }}" placeholder="Cari nama, nomor HP, atau email">
+        <button class="button" type="submit">Cari</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Tambah Pelanggan</h2>
+        <span>Cari dulu sebelum input agar data tidak dobel</span>
+    </div>
+    <form class="form-grid" method="post">
+        <input type="hidden" name="action" value="create">
+        <label>
+            Nama
+            <input type="text" name="nama" required>
+        </label>
+        <label>
+            Nomor HP/WA
+            <input type="text" name="no_hp" required>
+        </label>
+        <label>
+            Email
+            <input type="email" name="email" placeholder="Opsional">
+        </label>
+        <label>
+            Alamat
+            <textarea name="alamat" rows="2"></textarea>
+        </label>
+        <label class="wide-field">
+            Catatan khusus
+            <textarea name="catatan" rows="2" placeholder="Preferensi deterjen, item mudah rusak, dan catatan lain"></textarea>
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Simpan Pelanggan</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Daftar Pelanggan</h2>
+        <span>{{ pelanggan|length }} data ditemukan</span>
+    </div>
+    <div class="customer-grid">
+        {% for row in pelanggan %}
+        <article class="customer-card">
+            <div class="customer-main">
+                <div>
+                    <h3>{{ row.nama }}</h3>
+                    <p>{{ row.no_hp }}{% if row.email %} - {{ row.email }}{% endif %}</p>
+                </div>
+                <span class="status-pill">{{ 'Langganan' if row.total_transaksi > 1 else 'Baru' }}</span>
+            </div>
+            <div class="mini-stats">
+                <span><strong>{{ row.total_transaksi }}</strong> transaksi</span>
+                <span><strong>{{ row.total_belanja|rupiah }}</strong> total</span>
+                <span>Terakhir: {{ row.terakhir_order|tanggal_singkat }}</span>
+            </div>
+            <p class="muted">{{ row.alamat or 'Alamat belum diisi' }}</p>
+            {% if row.catatan %}
+            <p class="note">{{ row.catatan }}</p>
+            {% endif %}
+
+            <details class="edit-box">
+                <summary>Edit data</summary>
+                <form class="form-grid compact-grid" method="post">
+                    <input type="hidden" name="id_pelanggan" value="{{ row.id_pelanggan }}">
+                    <label>
+                        Nama
+                        <input type="text" name="nama" value="{{ row.nama }}" required>
+                    </label>
+                    <label>
+                        Nomor HP/WA
+                        <input type="text" name="no_hp" value="{{ row.no_hp }}" required>
+                    </label>
+                    <label>
+                        Email
+                        <input type="email" name="email" value="{{ row.email or '' }}">
+                    </label>
+                    <label>
+                        Alamat
+                        <textarea name="alamat" rows="2">{{ row.alamat or '' }}</textarea>
+                    </label>
+                    <label class="wide-field">
+                        Catatan khusus
+                        <textarea name="catatan" rows="2">{{ row.catatan or '' }}</textarea>
+                    </label>
+                    <div class="button-row">
+                        <button class="button primary" name="action" value="update" type="submit">Simpan</button>
+                        <button class="button danger js-confirm" name="action" value="delete" type="submit" data-message="Hapus pelanggan ini?">Hapus</button>
+                    </div>
+                </form>
+            </details>
+        </article>
+        {% else %}
+        <p class="muted">Tidak ada data pelanggan.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set title = "Layanan - LaundryCare" %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Pengaturan owner</span>
+        <h1>Layanan & Harga</h1>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Tambah Layanan</h2>
+        <span>Harga ini dipakai otomatis saat admin membuat transaksi</span>
+    </div>
+    <form class="form-grid" method="post">
+        <input type="hidden" name="action" value="create">
+        <label>
+            Nama layanan
+            <input type="text" name="nama_layanan" required>
+        </label>
+        <label>
+            Harga
+            <input type="number" name="harga" min="0" step="500" required>
+        </label>
+        <label>
+            Satuan
+            <select name="satuan">
+                <option value="kg">kg</option>
+                <option value="item">item</option>
+            </select>
+        </label>
+        <label>
+            Estimasi waktu
+            <input type="text" name="estimasi_waktu" placeholder="Contoh: 1-2 hari" required>
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Tambah Layanan</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Daftar Layanan</h2>
+        <span>{{ layanan|length }} layanan</span>
+    </div>
+    <div class="service-grid">
+        {% for item in layanan %}
+        <form class="service-card" method="post">
+            <input type="hidden" name="id_layanan" value="{{ item.id_layanan }}">
+            <div class="admin-card-head">
+                <strong>{{ item.nama_layanan }}</strong>
+                <span class="status-pill {{ 'success' if item.status_aktif else 'danger' }}">{{ 'Aktif' if item.status_aktif else 'Nonaktif' }}</span>
+            </div>
+            <label>
+                Nama layanan
+                <input type="text" name="nama_layanan" value="{{ item.nama_layanan }}" required>
+            </label>
+            <label>
+                Harga
+                <input type="number" name="harga" value="{{ item.harga }}" min="0" step="500" required>
+            </label>
+            <label>
+                Satuan
+                <select name="satuan">
+                    <option value="kg" {{ 'selected' if item.satuan == 'kg' else '' }}>kg</option>
+                    <option value="item" {{ 'selected' if item.satuan == 'item' else '' }}>item</option>
+                </select>
+            </label>
+            <label>
+                Estimasi waktu
+                <input type="text" name="estimasi_waktu" value="{{ item.estimasi_waktu }}" required>
+            </label>
+            <div class="button-row">
+                <button class="button primary" name="action" value="update" type="submit">Simpan</button>
+                <button class="button" name="action" value="toggle" type="submit">{{ 'Nonaktifkan' if item.status_aktif else 'Aktifkan' }}</button>
+                <button class="button danger js-confirm" name="action" value="delete" type="submit" data-message="Hapus layanan ini?">Hapus</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="muted">Belum ada layanan.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

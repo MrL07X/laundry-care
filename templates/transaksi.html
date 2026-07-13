@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% set title = "Transaksi - LaundryCare" %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Pesanan cucian</span>
+        <h1>CRUD Transaksi</h1>
+    </div>
+    <form class="search-form wide-search" method="get">
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="Cari invoice atau pelanggan">
+        <select name="status">
+            <option value="">Semua status</option>
+            {% for status in STATUS_FLOW %}
+            <option value="{{ status }}" {{ 'selected' if filters.status == status else '' }}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="date_from" value="{{ filters.date_from }}">
+        <input type="date" name="date_to" value="{{ filters.date_to }}">
+        <button class="button" type="submit">Filter</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Input Transaksi Baru</h2>
+        <span>Pilih layanan untuk menghitung total otomatis</span>
+    </div>
+    <form class="form-grid js-transaction-form" method="post">
+        <input type="hidden" name="action" value="create">
+        <label>
+            Pelanggan
+            <select name="id_pelanggan" class="js-customer-mode" required>
+                <option value="">Pilih pelanggan</option>
+                {% for p in pelanggan %}
+                <option value="{{ p.id_pelanggan }}">{{ p.nama }} - {{ p.no_hp }}</option>
+                {% endfor %}
+                <option value="__new__">Tambah pelanggan baru dari form ini</option>
+            </select>
+        </label>
+        <label>
+            Layanan
+            <select name="id_layanan" class="js-service-select" required>
+                <option value="">Pilih layanan</option>
+                {% for item in layanan %}
+                <option value="{{ item.id_layanan }}" data-harga="{{ item.harga }}" data-satuan="{{ item.satuan }}">{{ item.nama_layanan }} - {{ item.harga|rupiah }} / {{ item.satuan }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Berat / Qty
+            <input type="number" name="berat_atau_qty" class="js-qty-input" min="0.1" step="0.1" required>
+        </label>
+        <label>
+            Metode bayar
+            <select name="metode_bayar">
+                <option>Tunai</option>
+                <option>Transfer</option>
+                <option>QRIS</option>
+            </select>
+        </label>
+        <label>
+            Status bayar
+            <select name="status_bayar">
+                <option>Belum Lunas</option>
+                <option>Lunas</option>
+            </select>
+        </label>
+        <div class="total-preview">
+            <span>Total otomatis</span>
+            <strong class="js-total-preview">Rp0</strong>
+        </div>
+
+        <div class="new-customer-box js-new-customer" hidden>
+            <h3>Pelanggan Baru</h3>
+            <div class="form-grid compact-grid">
+                <label>
+                    Nama
+                    <input type="text" name="nama_pelanggan_baru">
+                </label>
+                <label>
+                    Nomor HP/WA
+                    <input type="text" name="no_hp_baru">
+                </label>
+                <label>
+                    Email
+                    <input type="email" name="email_baru">
+                </label>
+                <label>
+                    Alamat
+                    <textarea name="alamat_baru" rows="2"></textarea>
+                </label>
+                <label class="wide-field">
+                    Catatan khusus
+                    <textarea name="catatan_baru" rows="2"></textarea>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="button primary" type="submit">Buat Transaksi</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Daftar Transaksi</h2>
+        <span>{{ transaksi|length }} data ditemukan</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Pelanggan</th>
+                    <th>Layanan</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Bayar</th>
+                    <th>Admin</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in transaksi %}
+                <tr>
+                    <td><a href="{{ url_for('invoice', id_transaksi=row.id_transaksi) }}">{{ row.no_invoice }}</a></td>
+                    <td>{{ row.nama_pelanggan }}</td>
+                    <td>{{ row.nama_layanan }}</td>
+                    <td>{{ row.berat_atau_qty }} {{ row.satuan }}</td>
+                    <td>{{ row.total_harga|rupiah }}</td>
+                    <td><span class="status-pill">{{ row.status_cucian }}</span></td>
+                    <td>{{ row.status_bayar }}</td>
+                    <td>{{ row.nama_admin or 'Owner/Sistem' }}</td>
+                    <td class="action-cell">
+                        {% set lanjut = next_status(row.status_cucian) %}
+                        {% if lanjut %}
+                        <button class="button compact js-status-next" type="button" data-id="{{ row.id_transaksi }}" data-status="{{ lanjut }}">Ke {{ lanjut }}</button>
+                        {% endif %}
+                        <a class="button compact" href="{{ url_for('invoice', id_transaksi=row.id_transaksi) }}">Struk</a>
+                    </td>
+                </tr>
+                <tr class="edit-row">
+                    <td colspan="9">
+                        <details>
+                            <summary>Edit transaksi {{ row.no_invoice }}</summary>
+                            <form class="form-grid compact-grid js-transaction-form" method="post">
+                                <input type="hidden" name="id_transaksi" value="{{ row.id_transaksi }}">
+                                <label>
+                                    Pelanggan
+                                    <select name="id_pelanggan" required>
+                                        {% for p in pelanggan %}
+                                        <option value="{{ p.id_pelanggan }}" {{ 'selected' if p.id_pelanggan == row.id_pelanggan else '' }}>{{ p.nama }} - {{ p.no_hp }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                                <label>
+                                    Layanan
+                                    <select name="id_layanan" class="js-service-select" required>
+                                        {% for item in layanan %}
+                                        <option value="{{ item.id_layanan }}" data-harga="{{ item.harga }}" data-satuan="{{ item.satuan }}" {{ 'selected' if item.id_layanan == row.id_layanan else '' }}>{{ item.nama_layanan }} - {{ item.harga|rupiah }} / {{ item.satuan }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                                <label>
+                                    Berat / Qty
+                                    <input type="number" name="berat_atau_qty" class="js-qty-input" min="0.1" step="0.1" value="{{ row.berat_atau_qty }}" required>
+                                </label>
+                                <label>
+                                    Metode bayar
+                                    <select name="metode_bayar">
+                                        <option {{ 'selected' if row.metode_bayar == 'Tunai' else '' }}>Tunai</option>
+                                        <option {{ 'selected' if row.metode_bayar == 'Transfer' else '' }}>Transfer</option>
+                                        <option {{ 'selected' if row.metode_bayar == 'QRIS' else '' }}>QRIS</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    Status bayar
+                                    <select name="status_bayar">
+                                        <option {{ 'selected' if row.status_bayar == 'Belum Lunas' else '' }}>Belum Lunas</option>
+                                        <option {{ 'selected' if row.status_bayar == 'Lunas' else '' }}>Lunas</option>
+                                    </select>
+                                </label>
+                                <div class="total-preview">
+                                    <span>Total otomatis</span>
+                                    <strong class="js-total-preview">{{ row.total_harga|rupiah }}</strong>
+                                </div>
+                                <div class="button-row">
+                                    <button class="button primary" name="action" value="update" type="submit">Simpan</button>
+                                    <button class="button danger js-confirm" name="action" value="delete" type="submit" data-message="Hapus transaksi ini?">Hapus</button>
+                                </div>
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="empty-row">Belum ada transaksi.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

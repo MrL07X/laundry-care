@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% set title = "Dashboard Owner - LaundryCare" %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Pemantauan owner</span>
+        <h1>Dashboard Owner</h1>
+    </div>
+    <div class="head-actions">
+        <a class="button primary" href="{{ url_for('kelola_admin') }}">Buat Akun Admin</a>
+        <a class="button" href="{{ url_for('laporan') }}">Lihat Laporan</a>
+    </div>
+</section>
+
+<section class="metric-grid four">
+    <article class="metric-card">
+        <span>Total Admin</span>
+        <strong>{{ stats.total_admin or 0 }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Admin Aktif</span>
+        <strong>{{ stats.admin_aktif or 0 }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Transaksi Hari Ini</span>
+        <strong>{{ stats.transaksi_hari_ini or 0 }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Pendapatan Bulan Ini</span>
+        <strong>{{ stats.pendapatan_bulan_ini|rupiah }}</strong>
+    </article>
+</section>
+
+<section class="two-column">
+    <article class="panel">
+        <div class="section-title">
+            <h2>Grafik Pendapatan 7 Hari</h2>
+            <span>berdasarkan tanggal masuk</span>
+        </div>
+        <canvas class="simple-chart js-bar-chart" data-labels='{{ chart_labels|tojson }}' data-values='{{ chart_values|tojson }}'></canvas>
+    </article>
+
+    <article class="panel">
+        <div class="section-title">
+            <h2>Log Aktivitas Terbaru</h2>
+            <a href="{{ url_for('log_aktivitas') }}">Detail log</a>
+        </div>
+        <div class="activity-list">
+            {% for log in latest_logs %}
+            <div class="activity-item">
+                <strong>{{ log.nama_admin or 'Admin' }}</strong>
+                <span>{{ log.keterangan }} - {{ log.waktu|tanggal }}</span>
+            </div>
+            {% else %}
+            <p class="muted">Belum ada aktivitas admin.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Performa Admin Bulan Ini</h2>
+        <span>ranking berdasarkan jumlah transaksi dan pendapatan</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ranking</th>
+                    <th>Admin</th>
+                    <th>Transaksi Hari Ini</th>
+                    <th>Transaksi Bulan Ini</th>
+                    <th>Total Pendapatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in performance %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ row.nama_lengkap }}</td>
+                    <td>{{ row.transaksi_hari_ini or 0 }}</td>
+                    <td>{{ row.jumlah_transaksi_bulan or 0 }}</td>
+                    <td>{{ row.total_pendapatan|rupiah }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="empty-row">Belum ada admin.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

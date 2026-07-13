@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set title = "Invoice " ~ trx.no_invoice ~ " - LaundryCare" %}
+
+{% block content %}
+<section class="page-head no-print">
+    <div>
+        <span class="eyebrow">Struk transaksi</span>
+        <h1>{{ trx.no_invoice }}</h1>
+    </div>
+    <div class="head-actions">
+        <button class="button primary" type="button" onclick="window.print()">Cetak Struk</button>
+        <a class="button" href="{{ url_for('transaksi') }}">Kembali</a>
+    </div>
+</section>
+
+<section class="receipt">
+    <div class="receipt-head">
+        <div>
+            <h2>LaundryCare</h2>
+            <p>Sistem operasional laundry</p>
+        </div>
+        <div class="receipt-number">
+            <span>Invoice</span>
+            <strong>{{ trx.no_invoice }}</strong>
+        </div>
+    </div>
+
+    <div class="receipt-grid">
+        <div>
+            <span>Pelanggan</span>
+            <strong>{{ trx.nama_pelanggan }}</strong>
+            <p>{{ trx.no_hp }}</p>
+            <p>{{ trx.alamat or '-' }}</p>
+        </div>
+        <div>
+            <span>Tanggal masuk</span>
+            <strong>{{ trx.tanggal_masuk|tanggal }}</strong>
+            <p>Status: {{ trx.status_cucian }}</p>
+            <p>Admin: {{ trx.nama_admin or 'Owner/Sistem' }}</p>
+        </div>
+    </div>
+
+    <table class="receipt-table">
+        <thead>
+            <tr>
+                <th>Layanan</th>
+                <th>Harga</th>
+                <th>Qty</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ trx.nama_layanan }}<br><small>Estimasi {{ trx.estimasi_waktu }}</small></td>
+                <td>{{ trx.harga|rupiah }} / {{ trx.satuan }}</td>
+                <td>{{ trx.berat_atau_qty }} {{ trx.satuan }}</td>
+                <td>{{ trx.total_harga|rupiah }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="receipt-total">
+        <span>{{ trx.metode_bayar }} - {{ trx.status_bayar }}</span>
+        <strong>{{ trx.total_harga|rupiah }}</strong>
+    </div>
+
+    <div class="timeline">
+        <h3>Riwayat Status</h3>
+        {% for item in histories %}
+        <div class="timeline-item">
+            <span></span>
+            <div>
+                <strong>{{ item.status_ke }}</strong>
+                <p>{{ item.waktu|tanggal }}{% if item.nama_admin %} oleh {{ item.nama_admin }}{% endif %}</p>
+            </div>
+        </div>
+        {% else %}
+        <p class="muted">Belum ada riwayat status.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

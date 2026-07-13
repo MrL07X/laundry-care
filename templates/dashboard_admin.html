@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% set title = "Dashboard Admin - LaundryCare" %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Operasional harian</span>
+        <h1>Dashboard Admin</h1>
+    </div>
+    <div class="head-actions">
+        <a class="button primary" href="{{ url_for('transaksi') }}">Transaksi Baru</a>
+        <a class="button" href="{{ url_for('pelanggan') }}">Tambah Pelanggan</a>
+    </div>
+</section>
+
+<section class="metric-grid">
+    <article class="metric-card">
+        <span>Pesanan Masuk Hari Ini</span>
+        <strong>{{ summary.masuk_hari_ini or 0 }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Masih Diproses</span>
+        <strong>{{ summary.masih_diproses or 0 }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Siap Diambil</span>
+        <strong>{{ summary.siap_diambil or 0 }}</strong>
+    </article>
+</section>
+
+{% if reminders %}
+<section class="panel warning-panel">
+    <div class="section-title">
+        <h2>Reminder Belum Diambil</h2>
+        <span>{{ reminders|length }} cucian menunggu lebih dari 7 hari</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Pelanggan</th>
+                    <th>Kontak</th>
+                    <th>Siap Sejak</th>
+                    <th>Lama</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in reminders %}
+                <tr>
+                    <td>{{ item.no_invoice }}</td>
+                    <td>{{ item.nama }}</td>
+                    <td>{{ item.no_hp }}</td>
+                    <td>{{ item.tanggal_siap|tanggal }}</td>
+                    <td>{{ item.hari_menunggu }} hari</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Transaksi Terbaru</h2>
+        <a href="{{ url_for('transaksi') }}">Lihat semua</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Pelanggan</th>
+                    <th>Layanan</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in recent_transactions %}
+                <tr>
+                    <td><a href="{{ url_for('invoice', id_transaksi=row.id_transaksi) }}">{{ row.no_invoice }}</a></td>
+                    <td>{{ row.nama_pelanggan }}</td>
+                    <td>{{ row.nama_layanan }}</td>
+                    <td><span class="status-pill">{{ row.status_cucian }}</span></td>
+                    <td>{{ row.total_harga|rupiah }}</td>
+                    <td>
+                        {% set lanjut = next_status(row.status_cucian) %}
+                        {% if lanjut %}
+                        <button class="button compact js-status-next" type="button" data-id="{{ row.id_transaksi }}" data-status="{{ lanjut }}">Ke {{ lanjut }}</button>
+                        {% else %}
+                        <span class="muted">Selesai</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="empty-row">Belum ada transaksi.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

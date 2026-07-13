@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set title = "Log Aktivitas - LaundryCare" %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Audit trail</span>
+        <h1>Log Aktivitas Admin</h1>
+    </div>
+</section>
+
+<section class="panel">
+    <form class="filter-grid js-log-filter" method="get" data-endpoint="{{ url_for('api_logs') }}">
+        <label>
+            Admin
+            <select name="admin">
+                <option value="">Semua admin</option>
+                {% for admin in admins %}
+                <option value="{{ admin.id_admin }}" {{ 'selected' if filters.admin|string == admin.id_admin|string else '' }}>{{ admin.nama_lengkap }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Jenis aksi
+            <select name="aksi">
+                <option value="">Semua aksi</option>
+                {% for action in actions %}
+                <option value="{{ action.aksi }}" {{ 'selected' if filters.aksi == action.aksi else '' }}>{{ action.aksi }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Dari tanggal
+            <input type="date" name="date_from" value="{{ filters.date_from }}">
+        </label>
+        <label>
+            Sampai tanggal
+            <input type="date" name="date_to" value="{{ filters.date_to }}">
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Terapkan Filter</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Riwayat Aktivitas</h2>
+        <span>otomatis diperbarui saat halaman terbuka</span>
+    </div>
+    <div class="activity-list js-log-list">
+        {% for log in logs %}
+        <div class="activity-item">
+            <strong>{{ log.nama_admin or 'Admin' }} - {{ log.aksi }}</strong>
+            <span>{{ log.keterangan }} - {{ log.waktu|tanggal }}</span>
+        </div>
+        {% else %}
+        <p class="muted">Belum ada log aktivitas.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

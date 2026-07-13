@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% set title = "Cek Status - LaundryCare" %}
+
+{% block content %}
+<section class="status-page">
+    <div class="public-brand">
+        <span class="brand-mark">LC</span>
+        <div>
+            <h1>LaundryCare</h1>
+            <p>Cek status laundry dengan nomor invoice.</p>
+        </div>
+    </div>
+
+    <form class="status-check-form" method="post">
+        <label>
+            Nomor invoice
+            <input type="text" name="no_invoice" value="{{ invoice_number }}" placeholder="Contoh: INV202607050001" required>
+        </label>
+        <button class="button primary" type="submit">Cek Status</button>
+    </form>
+
+    {% if trx %}
+    <article class="panel status-result">
+        <div class="section-title">
+            <h2>{{ trx.no_invoice }}</h2>
+            <span>{{ trx.nama_pelanggan }} - {{ trx.nama_layanan }}</span>
+        </div>
+        <div class="metric-grid three">
+            <div class="metric-card">
+                <span>Status Saat Ini</span>
+                <strong>{{ trx.status_cucian }}</strong>
+            </div>
+            <div class="metric-card">
+                <span>Tanggal Masuk</span>
+                <strong>{{ trx.tanggal_masuk|tanggal_singkat }}</strong>
+            </div>
+            <div class="metric-card">
+                <span>Total</span>
+                <strong>{{ trx.total_harga|rupiah }}</strong>
+            </div>
+        </div>
+
+        {% set current_step = STATUS_FLOW.index(trx.status_cucian) if trx.status_cucian in STATUS_FLOW else -1 %}
+        <div class="progress-line">
+            {% for status in STATUS_FLOW %}
+            <div class="progress-step {{ 'done' if loop.index0 <= current_step else '' }}">
+                <span>{{ loop.index }}</span>
+                <strong>{{ status }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="timeline">
+            <h3>Riwayat Status</h3>
+            {% for item in histories %}
+            <div class="timeline-item">
+                <span></span>
+                <div>
+                    <strong>{{ item.status_ke }}</strong>
+                    <p>{{ item.waktu|tanggal }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+    {% endif %}
+</section>
+{% endblock %}

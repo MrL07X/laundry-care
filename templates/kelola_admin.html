@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% set title = "Kelola Admin - LaundryCare" %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Hak akses owner</span>
+        <h1>Kelola Akun Admin</h1>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Tambah Admin</h2>
+        <span>Username dan password bisa diisi manual atau dibuat otomatis</span>
+    </div>
+    <form class="form-grid" method="post">
+        <input type="hidden" name="action" value="create">
+        <label>
+            Nama lengkap
+            <input type="text" name="nama_lengkap" required>
+        </label>
+        <label>
+            Username
+            <input type="text" name="username" placeholder="Kosongkan untuk auto-generate">
+        </label>
+        <label>
+            Password
+            <input type="text" name="password" placeholder="Kosongkan untuk auto-generate">
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Buat Admin</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Daftar Admin</h2>
+        <span>{{ admins|length }} akun terdaftar</span>
+    </div>
+    <div class="admin-grid">
+        {% for admin in admins %}
+        <form class="admin-card" method="post">
+            <input type="hidden" name="id_admin" value="{{ admin.id_admin }}">
+            <div class="admin-card-head">
+                <strong>{{ admin.nama_lengkap }}</strong>
+                <span class="status-pill {{ 'success' if admin.status_aktif else 'danger' }}">{{ 'Aktif' if admin.status_aktif else 'Nonaktif' }}</span>
+            </div>
+            <label>
+                Nama lengkap
+                <input type="text" name="nama_lengkap" value="{{ admin.nama_lengkap }}" required>
+            </label>
+            <label>
+                Username
+                <input type="text" name="username" value="{{ admin.username }}" required>
+            </label>
+            <label>
+                Password baru
+                <input type="text" name="password" placeholder="Kosongkan jika tidak diubah">
+            </label>
+            <small class="muted">Dibuat: {{ admin.created_at|tanggal }}</small>
+            <div class="button-row">
+                <button class="button primary" name="action" value="update" type="submit">Simpan</button>
+                <button class="button" name="action" value="toggle" type="submit">{{ 'Nonaktifkan' if admin.status_aktif else 'Aktifkan' }}</button>
+                <button class="button danger js-confirm" name="action" value="delete" type="submit" data-message="Hapus admin ini?">Hapus</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="muted">Belum ada akun admin. Buat satu akun agar admin bisa login.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

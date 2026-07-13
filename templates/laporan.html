@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% set title = "Laporan - LaundryCare" %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Keuangan</span>
+        <h1>Laporan LaundryCare</h1>
+    </div>
+    <div class="head-actions">
+        <a class="button" href="{{ url_for('export_laporan_pdf', date_from=filters.date_from, date_to=filters.date_to, admin=filters.admin) }}">Export PDF</a>
+        <a class="button" href="{{ url_for('export_laporan_excel', date_from=filters.date_from, date_to=filters.date_to, admin=filters.admin) }}">Export Excel</a>
+    </div>
+</section>
+
+<section class="panel">
+    <form class="filter-grid" method="get">
+        <label>
+            Dari tanggal
+            <input type="date" name="date_from" value="{{ filters.date_from }}">
+        </label>
+        <label>
+            Sampai tanggal
+            <input type="date" name="date_to" value="{{ filters.date_to }}">
+        </label>
+        <label>
+            Admin
+            <select name="admin">
+                <option value="">Semua admin</option>
+                {% for admin in admins %}
+                <option value="{{ admin.id_admin }}" {{ 'selected' if filters.admin|string == admin.id_admin|string else '' }}>{{ admin.nama_lengkap }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">Tampilkan</button>
+        </div>
+    </form>
+</section>
+
+<section class="metric-grid four">
+    <article class="metric-card">
+        <span>Jumlah Transaksi</span>
+        <strong>{{ summary.jumlah_transaksi or 0 }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Total Pendapatan</span>
+        <strong>{{ summary.total_pendapatan|rupiah }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Sudah Lunas</span>
+        <strong>{{ summary.total_lunas|rupiah }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Belum Lunas</span>
+        <strong>{{ summary.total_piutang|rupiah }}</strong>
+    </article>
+</section>
+
+<section class="two-column">
+    <article class="panel">
+        <div class="section-title">
+            <h2>Grafik Pendapatan</h2>
+            <span>per hari</span>
+        </div>
+        <canvas class="simple-chart js-bar-chart" data-labels='{{ chart_labels|tojson }}' data-values='{{ chart_values|tojson }}'></canvas>
+    </article>
+    <article class="panel">
+        <div class="section-title">
+            <h2>Per Admin</h2>
+            <span>kontribusi transaksi</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Admin</th>
+                        <th>Transaksi</th>
+                        <th>Pendapatan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in by_admin %}
+                    <tr>
+                        <td>{{ row.nama_admin }}</td>
+                        <td>{{ row.jumlah_transaksi }}</td>
+                        <td>{{ row.total_pendapatan|rupiah }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="empty-row">Tidak ada data.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Rincian Transaksi</h2>
+        <span>{{ transactions|length }} transaksi</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Tanggal</th>
+                    <th>Pelanggan</th>
+                    <th>Layanan</th>
+                    <th>Admin</th>
+                    <th>Status Bayar</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in transactions %}
+                <tr>
+                    <td>{{ row.no_invoice }}</td>
+                    <td>{{ row.tanggal_masuk|tanggal }}</td>
+                    <td>{{ row.nama_pelanggan }}</td>
+                    <td>{{ row.nama_layanan }}</td>
+                    <td>{{ row.nama_admin or 'Owner/Sistem' }}</td>
+                    <td>{{ row.status_bayar }}</td>
+                    <td>{{ row.total_harga|rupiah }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="empty-row">Tidak ada transaksi pada periode ini.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

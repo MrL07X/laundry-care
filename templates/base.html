@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title|default('LaundryCare') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body class="{% if session.get('user_id') %}app-body{% else %}public-body{% endif %}">
+    {% if session.get('user_id') %}
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">LC</span>
+                <span>
+                    <strong>LaundryCare</strong>
+                    <small>{{ 'Owner' if session.get('role') == 'owner' else 'Admin' }}</small>
+                </span>
+            </a>
+            <nav class="nav-menu">
+                {% if session.get('role') == 'owner' %}
+                <a href="{{ url_for('dashboard_owner') }}" class="{{ 'active' if request.endpoint == 'dashboard_owner' else '' }}">Dashboard Owner</a>
+                <a href="{{ url_for('kelola_admin') }}" class="{{ 'active' if request.endpoint == 'kelola_admin' else '' }}">Kelola Admin</a>
+                <a href="{{ url_for('pelanggan') }}" class="{{ 'active' if request.endpoint == 'pelanggan' else '' }}">Pelanggan</a>
+                <a href="{{ url_for('transaksi') }}" class="{{ 'active' if request.endpoint == 'transaksi' else '' }}">Transaksi</a>
+                <a href="{{ url_for('layanan') }}" class="{{ 'active' if request.endpoint == 'layanan' else '' }}">Layanan & Harga</a>
+                <a href="{{ url_for('log_aktivitas') }}" class="{{ 'active' if request.endpoint == 'log_aktivitas' else '' }}">Log Aktivitas</a>
+                <a href="{{ url_for('laporan') }}" class="{{ 'active' if request.endpoint == 'laporan' else '' }}">Laporan</a>
+                {% else %}
+                <a href="{{ url_for('dashboard_admin') }}" class="{{ 'active' if request.endpoint == 'dashboard_admin' else '' }}">Dashboard Admin</a>
+                <a href="{{ url_for('pelanggan') }}" class="{{ 'active' if request.endpoint == 'pelanggan' else '' }}">Pelanggan</a>
+                <a href="{{ url_for('transaksi') }}" class="{{ 'active' if request.endpoint == 'transaksi' else '' }}">Transaksi</a>
+                {% endif %}
+                <a href="{{ url_for('cek_status') }}" target="_blank">Cek Status Publik</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="muted">Masuk sebagai</span>
+                    <strong>{{ session.get('nama_lengkap') }}</strong>
+                </div>
+                <div class="topbar-actions">
+                    {% if session.get('role') == 'owner' %}
+                    <div class="bell-wrap">
+                        <button class="icon-button js-owner-bell" type="button" title="Notifikasi aktivitas admin">
+                            <span class="bell-dot js-bell-count">0</span>
+                            <span class="bell-shape"></span>
+                        </button>
+                        <div class="bell-panel js-bell-panel" hidden>
+                            <div class="panel-title">Aktivitas Baru</div>
+                            <div class="js-bell-list muted">Belum ada aktivitas baru.</div>
+                            <button class="text-button js-mark-notifications" type="button">Tandai dibaca</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <a class="button ghost" href="{{ url_for('logout') }}">Logout</a>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-stack">
+                {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+    {% else %}
+    <main class="public-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-stack public-flash">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+    {% endif %}
+
+            {% block content %}{% endblock %}
+
+    {% if session.get('user_id') %}
+        </main>
+    </div>
+    {% else %}
+    </main>
+    {% endif %}
+</body>
+</html>

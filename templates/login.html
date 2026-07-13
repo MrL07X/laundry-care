@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set title = "Login - LaundryCare" %}
+
+{% block content %}
+<section class="auth-card laundry-auth">
+    <div class="auth-copy">
+        <div class="auth-nav">
+            <span>Home</span>
+            <span>Services</span>
+            <span>About</span>
+            <span>Contact</span>
+        </div>
+        <div class="laundry-hero-art" aria-hidden="true">
+            <div class="cloth-stack">
+                <span class="cloth mint"></span>
+                <span class="cloth cream"></span>
+                <span class="cloth gold"></span>
+                <span class="cloth coral"></span>
+            </div>
+            <div class="iron-art">
+                <span></span>
+            </div>
+            <i class="bubble b1"></i>
+            <i class="bubble b2"></i>
+            <i class="bubble b3"></i>
+            <i class="bubble b4"></i>
+        </div>
+        <div class="auth-copy-text">
+            <span class="eyebrow">Sistem internal laundry</span>
+            <h1>LaundryCare</h1>
+            <p>Kelola transaksi, pelanggan, status cucian, dan laporan operasional dalam satu dashboard.</p>
+            <a class="link-inline" href="{{ url_for('cek_status') }}">Cek status laundry tanpa login</a>
+        </div>
+    </div>
+    <form class="auth-form" method="post" action="{{ url_for('login') }}">
+        <h2>Welcome</h2>
+        <div class="role-tabs js-role-tabs">
+            <button type="button" class="role-tab {{ 'active' if active_role != 'owner' else '' }}" data-role="admin">Login Admin</button>
+            <button type="button" class="role-tab {{ 'active' if active_role == 'owner' else '' }}" data-role="owner">Login Owner</button>
+        </div>
+        <input type="hidden" name="role" value="{{ active_role or 'admin' }}" class="js-role-input">
+
+        <label>
+            Username
+            <span class="input-shell">
+                <input type="text" name="username" autocomplete="username" required>
+                <span class="field-icon">ID</span>
+            </span>
+        </label>
+        <label>
+            Password
+            <span class="input-shell password-shell">
+                <input class="js-password-input" type="password" name="password" autocomplete="current-password" required>
+                <button class="password-toggle js-password-toggle" type="button" aria-label="Lihat password" aria-pressed="false">
+                    <span class="eye-icon"></span>
+                </button>
+            </span>
+        </label>
+        <button class="button primary wide" type="submit">Masuk</button>
+    </form>
+</section>
+{% endblock %}
